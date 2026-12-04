@@ -1,0 +1,12 @@
+{
+  "name": "person-select",
+  "private": true,
+  "description": "Person selection take home: browser segmentation with a cutout backend.",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend"
+  }
+}

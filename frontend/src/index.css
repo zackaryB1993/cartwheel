@@ -1,0 +1,55 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+/*
+ * The theme. Every colour and font in the app comes from this list, so the
+ * look can be changed in one place. Colours follow the palette on
+ * getcartwheel.com; see decision 16 in docs/DECISIONS.md.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Text */
+  --color-ink: #000000;
+  --color-body: #222222;
+  --color-muted: #505050;
+  --color-subtle: #747474;
+
+  /* Surfaces and lines */
+  --color-canvas: #f6f6f6;
+  --color-surface: #ffffff;
+  --color-line: #e7e7e7;
+  --color-line-strong: #a7a7a7;
+
+  /* Blue: the main accent. `brand` sits behind white text, so it is the
+     darker shade that keeps the text readable. */
+  --color-brand: #166adc;
+  --color-brand-bright: #1478ff;
+  --color-brand-tint: #ecf4ff;
+
+  /* Green: success, and the second mask colour. */
+  --color-ok: #0ec435;
+  --color-ok-bright: #65f157;
+  --color-ok-tint: #e9fde7;
+
+  /* Red: errors. `danger` is darkened from the brand red for readable text. */
+  --color-danger: #c9273b;
+  --color-danger-tint: #ffecee;
+}
+
+/* Wide, heavy headings: the free stand-in for Cartwheel's display typeface. */
+@utility font-heading {
+  font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 700;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
