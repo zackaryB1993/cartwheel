@@ -1,0 +1,16 @@
+# IDE and agent tooling
+.idea/
+*.iml
+.junie/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
