@@ -88,7 +88,8 @@ Notes:
 6. Result view with download.
 7. Write-up in `README.md`.
 
-Steps 1 to 6 are built. Step 7 is next.
+All seven steps are done. The write-up is `README.md` at the top of the repo.
+Stage 1 is complete.
 
 ## Stage 2: whole video
 
