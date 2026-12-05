@@ -32,13 +32,18 @@ See `DECISIONS.md` for the reasoning.
 
 ### Still to confirm
 
-- Model file: `yolov8n-seg.onnx` from the Hyuto reference repo (MIT), filtered
-  to the person class. The brief names this model.
-- Output tensor shapes of the model file, to be checked before writing the
-  post-processing code.
-- Score and IoU thresholds. The reference repo uses 0.25 and 0.45.
 - What "options to choose from" means for the result: one combined cutout, one
   cutout per person, or both.
+
+### Confirmed while building
+
+- The model file is `yolov8n-seg.onnx` from the Hyuto reference repo, kept at
+  `frontend/public/model/`. Its input is `images` (1 x 3 x 640 x 640) and its
+  outputs are `output0` (1 x 116 x 8400) and `output1` (1 x 32 x 160 x 160).
+- Thresholds are the reference repo's: score 0.25 and overlap 0.45.
+- Licensing: the reference repo's code is MIT. The YOLOv8 weights come from
+  Ultralytics, which publishes them under AGPL-3.0. Fine for a take home that
+  names this model, and worth a line in the write-up.
 
 ## Architecture (stage 1)
 

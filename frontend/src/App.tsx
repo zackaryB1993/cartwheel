@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { BackendStatus } from './components/BackendStatus'
 import { ErrorBanner } from './components/ErrorBanner'
-import { SourceCanvas } from './components/SourceCanvas'
+import { SelectStage } from './components/SelectStage'
 import { Stepper } from './components/Stepper'
 import { UploadDropzone } from './components/UploadDropzone'
 import { VideoFramePicker } from './components/VideoFramePicker'
-import { formatBytes, formatTimestamp } from './lib/format'
 import { loadImage, type SourceImage } from './lib/source'
 import { checkUpload } from './lib/uploads'
 
@@ -81,7 +80,7 @@ export default function App() {
         )}
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-6">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-6">
         {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
         {stage.kind === 'empty' && (
@@ -111,41 +110,10 @@ export default function App() {
         )}
 
         {stage.kind === 'ready' && (
-          <div className="flex flex-wrap gap-6">
-            <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
-              <h1 className="font-heading text-[22px] text-ink">Your picture</h1>
-              <SourceCanvas source={stage.source} label={describe(stage.source)} />
-            </section>
-
-            <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 self-start rounded-2xl border border-line bg-surface p-5">
-              <h2 className="text-[15px] font-semibold text-ink">Details</h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-                <dt className="text-muted">File</dt>
-                <dd className="break-all">{stage.source.file.name}</dd>
-                <dt className="text-muted">File size</dt>
-                <dd>{formatBytes(stage.source.file.size)}</dd>
-                <dt className="text-muted">Dimensions</dt>
-                <dd>
-                  {stage.source.width} × {stage.source.height} px
-                </dd>
-                {stage.source.frameTime !== undefined && (
-                  <>
-                    <dt className="text-muted">Frame at</dt>
-                    <dd className="tabular-nums">{formatTimestamp(stage.source.frameTime)}</dd>
-                  </>
-                )}
-              </dl>
-              {stage.video && (
-                <button
-                  type="button"
-                  onClick={pickDifferentFrame}
-                  className="min-h-11 cursor-pointer rounded-full border border-line-strong bg-surface px-4 font-medium text-body hover:border-ink"
-                >
-                  Pick a different frame
-                </button>
-              )}
-            </aside>
-          </div>
+          <SelectStage
+            source={stage.source}
+            onPickDifferentFrame={stage.video ? pickDifferentFrame : undefined}
+          />
         )}
       </main>
 
@@ -154,10 +122,4 @@ export default function App() {
       </footer>
     </div>
   )
-}
-
-/** A text description of the picture, for screen readers. */
-function describe(source: SourceImage): string {
-  if (source.frameTime === undefined) return `Uploaded image ${source.file.name}`
-  return `Frame at ${formatTimestamp(source.frameTime)} from ${source.file.name}`
 }

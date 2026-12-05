@@ -311,6 +311,22 @@ pattern.
 Note: stage 1 has no repositories, because the cutout endpoint stores nothing.
 The folder is created in stage 2.
 
-The frontend follows the same idea: components only draw the screen, the model
-and mask maths live in plain TypeScript modules with no React in them, and one
-API module is the only code that talks to the backend.
+## 19. The people list is sorted by size, with small detections tucked away
+
+Date: 2026-12-04
+
+The list of detected people is sorted so the largest come first. Very small or
+low confidence detections are hidden behind a "show all" control. Nothing is
+discarded: the hidden people can still be shown and selected.
+
+Why: the sample boxing video has two boxers and a referee in the ring and
+roughly thirty spectators around it. The model detects many of the spectators,
+so an unsorted, unfiltered list would bury the people the user most likely
+wants under a long run of small figures.
+
+Amended 2026-12-05: hiding the smaller people also deselects them, so nobody
+stays selected while out of sight.
+
+How the cut-off works, and why it uses size alone and not confidence, is an
+implementation detail recorded in `FRONTEND-DESIGN.md` under "After
+detection".
