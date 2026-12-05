@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCandidates, type Candidate } from './decode'
 import { computeLetterbox, rgbaToTensorData } from './letterbox'
+import { maskToPixels } from './maskImage'
 import { buildMask, type Prototypes } from './masks'
 import { overlap, removeDuplicates } from './nms'
 import { outlineWidth, paintMask } from './overlay'
@@ -309,5 +310,19 @@ describe('outlineWidth', () => {
   it('grows with the picture and never drops below 2', () => {
     expect(outlineWidth(1920)).toBe(6)
     expect(outlineWidth(200)).toBe(2)
+  })
+})
+
+describe('maskToPixels', () => {
+  it('places the mask at its position on an opaque black picture', () => {
+    const mask: Mask = { x: 1, y: 1, width: 2, height: 1, data: new Uint8ClampedArray([255, 100]) }
+    const pixels = maskToPixels(mask, 4, 2)
+    const pixel = (x: number, y: number) => [...pixels.subarray((y * 4 + x) * 4, (y * 4 + x) * 4 + 4)]
+
+    expect(pixels).toHaveLength(4 * 2 * 4)
+    expect(pixel(0, 0)).toEqual([0, 0, 0, 255])
+    expect(pixel(1, 1)).toEqual([255, 255, 255, 255])
+    expect(pixel(2, 1)).toEqual([100, 100, 100, 255])
+    expect(pixel(3, 1)).toEqual([0, 0, 0, 255])
   })
 })

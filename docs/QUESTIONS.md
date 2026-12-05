@@ -4,9 +4,6 @@ A running list of questions someone reading this project could ask, with short
 answers and where to look in the code. It is updated as each milestone is
 built. Decision numbers refer to [DECISIONS.md](DECISIONS.md).
 
-Answers marked "planned" describe work that is designed but has not been built
-yet.
-
 ## The model and the detection steps
 
 ### Why did you write the post-processing yourself?
@@ -112,8 +109,9 @@ request does not have to come from this page.
 ### What about photos taken sideways on a phone?
 
 `loadImage` asks the browser to apply the rotation stored in the photo, so the
-picture and the masks are upright. The backend must apply the same rotation
-before it compares sizes with the masks (planned, milestone 3).
+picture and the masks are upright. The backend applies the same rotation
+before it compares sizes with the masks (`readPicture` in
+`cutout.service.ts`), and a test covers it.
 
 ## Selecting people
 
@@ -148,14 +146,65 @@ click detection faster.
 
 ## The backend
 
-### What do you send to the backend, and why? (planned, milestone 3)
+### What do you send to the backend, and why?
 
-The original image plus one mask per selected person, each a PNG the size of
-the picture (decisions 6 and 8), and the user's choice of hard or soft edges
-(decision 7). One mask per person keeps the people separate so the backend can
-offer different results later. PNG is exact and compresses masks well. The
-masks always carry soft values, and the backend sharpens them when hard edges
-are chosen, so the choice can change without running detection again.
+One multipart form (`requestCutouts` in `frontend/src/api/client.ts`) with
+three kinds of part:
+
+- `image`: the picture. An uploaded image goes as the original file. A video
+  frame goes as a PNG, or a high quality JPEG if the PNG is over 10 MB
+  (decision 21).
+- `mask`, repeated: one PNG per selected person, the size of the whole
+  picture, white where the person is and black elsewhere, with grey along the
+  outline (decisions 6 and 8).
+- `edges`: "soft" or "hard" (decision 7).
+
+One mask per person keeps the people separate, which is what lets the backend
+return a cutout per person as well as a combined one (decision 20). PNG is
+exact and a mostly black picture compresses to very little. The masks always
+carry soft values and the backend sharpens them when hard edges are chosen, so
+the choice can change without running detection again.
+
+### What does the backend do with it?
+
+`createCutouts` in `backend/src/services/cutout.service.ts`: decode the
+picture, turn it upright if it is a sideways phone photo, check every mask is
+the same size as the picture, round mask values to 0 or 255 if edges are hard,
+combine the masks by taking the larger value at each pixel, and write each
+mask in as the picture's transparency. It returns one PNG with everyone and
+one PNG per person.
+
+### How does the backend know which cutout is which person?
+
+By order. The reply's `people` list is in the same order the masks were sent,
+and the frontend remembers which person each mask belonged to
+(`makeCutouts` in `frontend/src/lib/cutouts.ts`). The backend never needs
+person numbers.
+
+### Why does the reply come back as JSON with base64 text?
+
+The reply holds several pictures, and JSON is the simplest way to return a
+list. Base64 makes each picture about a third larger, which is acceptable at
+this size (about 3 MB for a 1920 by 1080 frame with two people). A production
+service would store the files and return links.
+
+### Why are removed pixels blanked and not only made transparent?
+
+A transparent pixel can still carry its original colour, and an image editor
+can bring it back. Blanking them means the removed background is really gone
+from the file. It also makes the PNG much smaller.
+
+### What does the backend reject?
+
+A missing image, an image that is not PNG or JPEG, no masks, more than 20
+masks, a mask whose size does not match the picture, an unknown edge style, a
+file that cannot be decoded, and any file over 10 MB. Each gets a plain
+message that the frontend shows. See `backend/test/cutout.test.ts`.
+
+### What if the picture already has transparent areas?
+
+They stay transparent. Each pixel's final transparency is its original value
+multiplied by the mask value.
 
 ### Why Node and Fastify?
 
@@ -182,6 +231,14 @@ Three checks. Unit tests on small made-up inputs
 the same modules on both sample frames and wrote the masks over the pictures
 for inspection: 7 people in the boxing frame and 2 in the other, with masks
 lined up. Then manual testing in the browser after each milestone.
+
+### How is the backend tested?
+
+The cutout service is tested as a plain function on tiny pictures (2 by 2
+pixels) where every expected value can be written out by hand: soft and hard
+edges, overlapping masks, a sideways photo, a JPEG, and each rejection. The
+endpoint is tested by sending real multipart requests to the app in memory,
+without opening a port.
 
 ### What is not tested automatically?
 

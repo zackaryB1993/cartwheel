@@ -1,25 +1,46 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { EdgeStyle } from '../api/client'
 import { useDetection } from '../hooks/useDetection'
+import { makeCutouts, releaseCutouts, type Cutout } from '../lib/cutouts'
 import { formatTimestamp } from '../lib/format'
 import { splitBySize } from '../lib/segmentation/people'
 import type { SourceImage } from '../lib/source'
+import { CutoutControls } from './CutoutControls'
 import { PeopleCanvas } from './PeopleCanvas'
 import { PeoplePanel } from './PeoplePanel'
+import { ResultStage } from './ResultStage'
+import type { Step } from './Stepper'
 
 type Props = {
   source: SourceImage
   /** Present when the picture is a frame from a video. */
   onPickDifferentFrame?: () => void
+  /** Tells the page header which step is showing. */
+  onStep: (step: Step) => void
 }
 
 const NOBODY: never[] = []
 
-/** The second step: find the people in the picture and let the user choose. */
-export function SelectStage({ source, onPickDifferentFrame }: Props) {
+/**
+ * The second step: find the people in the picture and let the user choose.
+ * It also shows the third step, the result, so the selection is still here
+ * when the user comes back from it.
+ */
+export function SelectStage({ source, onPickDifferentFrame, onStep }: Props) {
   const { detection, retry } = useDetection(source)
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set())
   const [hovered, setHovered] = useState<number | null>(null)
   const [showAll, setShowAll] = useState(false)
+  const [edges, setEdges] = useState<EdgeStyle>('soft')
+  const [cutting, setCutting] = useState(false)
+  const [cutError, setCutError] = useState<string | null>(null)
+  const [cutouts, setCutouts] = useState<Cutout[] | null>(null)
+
+  // Free the cutout pictures when they are replaced or the screen closes.
+  useEffect(() => {
+    if (!cutouts) return
+    return () => releaseCutouts(cutouts)
+  }, [cutouts])
 
   const people = detection.status === 'done' ? detection.people : NOBODY
   const { main, background } = useMemo(() => splitBySize(people), [people])
@@ -47,6 +68,32 @@ export function SelectStage({ source, onPickDifferentFrame }: Props) {
       if (!next.delete(id)) next.add(id)
       return next
     })
+  }
+
+  /** Sends the selected people to the backend and shows what comes back. */
+  async function cutOut() {
+    const chosen = people.filter((person) => selected.has(person.id))
+    if (chosen.length === 0) return
+
+    setCutting(true)
+    setCutError(null)
+    try {
+      setCutouts(await makeCutouts(source, chosen, edges))
+      onStep('result')
+    } catch (error) {
+      setCutError(error instanceof Error ? error.message : 'The cutout could not be made.')
+    } finally {
+      setCutting(false)
+    }
+  }
+
+  function backToSelection() {
+    setCutouts(null)
+    onStep('select')
+  }
+
+  if (cutouts) {
+    return <ResultStage cutouts={cutouts} edges={edges} onBack={backToSelection} />
   }
 
   return (
@@ -125,6 +172,17 @@ export function SelectStage({ source, onPickDifferentFrame }: Props) {
             onToggle={toggle}
             onHover={setHovered}
             onClear={() => setSelected(new Set())}
+          />
+        )}
+
+        {detection.status === 'done' && people.length > 0 && (
+          <CutoutControls
+            edges={edges}
+            onEdges={setEdges}
+            count={selected.size}
+            busy={cutting}
+            error={cutError}
+            onCut={cutOut}
           />
         )}
 

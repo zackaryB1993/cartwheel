@@ -19,3 +19,10 @@ export class ValidationError extends AppError {
     super(400, message)
   }
 }
+
+/** A file in the request is bigger than the upload limit. */
+export class TooLargeError extends AppError {
+  constructor(message: string) {
+    super(413, message)
+  }
+}

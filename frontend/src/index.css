@@ -45,6 +45,12 @@
   font-weight: 700;
 }
 
+/* Grey and white squares, the usual way to show that a picture is see-through. */
+@utility bg-checker {
+  background: repeating-conic-gradient(var(--color-line) 0% 25%, var(--color-surface) 0% 50%) 50% /
+    20px 20px;
+}
+
 body {
   margin: 0;
   background: var(--color-canvas);

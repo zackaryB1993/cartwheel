@@ -6,7 +6,7 @@ Working notes for the Cartwheel take home. The brief is in
 Settled decisions and their reasoning are in `DECISIONS.md`. This file holds
 what is still open, the architecture, and the build order.
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Summary of what is settled
 
@@ -25,6 +25,9 @@ See `DECISIONS.md` for the reasoning.
 - One mask per selected person, sent as a PNG the same size as the source
   image.
 - The user chooses hard or soft edges.
+- The result is a combined cutout plus one cutout per person (decision 20).
+- Captured frames are sent as PNG, falling back to JPEG over 10 MB
+  (decision 21).
 - NMS and mask building are written in TypeScript. Only the main model file
   comes from the reference repo.
 
@@ -32,8 +35,7 @@ See `DECISIONS.md` for the reasoning.
 
 ### Still to confirm
 
-- What "options to choose from" means for the result: one combined cutout, one
-  cutout per person, or both.
+Nothing open for stage 1.
 
 ### Confirmed while building
 
@@ -61,7 +63,7 @@ upload (png / jpeg / mp4)
        image + selected masks + edge choice      check mask sizes match
                                                  threshold masks if hard edges
                                                  combine masks, write alpha channel
-  <- RGBA PNG  <-------------------------------- return PNG
+  <- combined PNG + one PNG per person  <------- return the cutouts as JSON
   -> show result on a checkerboard, download
 ```
 
@@ -85,6 +87,8 @@ Notes:
 5. Backend: `POST /api/cutout`.
 6. Result view with download.
 7. Write-up in `README.md`.
+
+Steps 1 to 6 are built. Step 7 is next.
 
 ## Stage 2: whole video
 
@@ -111,9 +115,6 @@ Settled (see decisions 10 to 14):
 
 Open questions, to be settled before stage 2 starts:
 
-- A frame captured from a high resolution video and saved as PNG can be larger
-  than 10 MB, even when the video itself is under the limit. Either send
-  captured frames as high quality JPEG or give them a separate limit.
 - What happens to a selected person when the tracker loses them partway
   through.
 - Check that onnxruntime-node and ffmpeg run the pipeline at an acceptable

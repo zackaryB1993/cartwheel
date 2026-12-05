@@ -1,5 +1,8 @@
+import multipart from '@fastify/multipart'
 import Fastify, { type FastifyInstance } from 'fastify'
+import { config } from './config'
 import { AppError } from './errors'
+import { cutoutRoutes } from './routes/cutout.routes'
 import { healthRoutes } from './routes/health.routes'
 
 /**
@@ -26,7 +29,14 @@ export function buildApp(options: { logger?: boolean } = {}): FastifyInstance {
     return reply.status(500).send({ error: 'Something went wrong on the server.' })
   })
 
+  // File uploads arrive as multipart forms. The limits stop a request from
+  // sending files that are too big or too many.
+  app.register(multipart, {
+    limits: { fileSize: config.maxUploadBytes, files: config.maxMasks + 1 },
+  })
+
   app.register(healthRoutes)
+  app.register(cutoutRoutes)
 
   return app
 }

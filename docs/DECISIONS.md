@@ -330,3 +330,34 @@ stays selected while out of sight.
 How the cut-off works, and why it uses size alone and not confidence, is an
 implementation detail recorded in `FRONTEND-DESIGN.md` under "After
 detection".
+
+## 20. The result is a combined cutout and one cutout per person
+
+Date: 2026-12-05
+
+The backend returns one cutout with every selected person in it, and a
+separate cutout for each selected person. The result screen shows all of them
+and each can be downloaded.
+
+Why: decision 6 kept the masks separate so the user could be given options.
+Returning both uses that, at the cost of a larger reply.
+
+Turned down: the combined cutout alone, and per-person cutouts alone.
+
+## 21. Captured video frames are sent as PNG, falling back to JPEG
+
+Date: 2026-12-05
+
+A frame captured from a video is sent to the backend as a PNG. If the PNG is
+over the 10 MB limit, it is sent as a high quality JPEG instead. An uploaded
+image is always sent as the original file.
+
+Why: PNG keeps the frame's pixels exact, and it fits for the sample videos
+(about 2.4 MB at 1920 by 1080). A frame from a higher resolution video can
+exceed 10 MB even though the video was accepted, and the user would have no
+way to fix that. The frame came from an MP4, which is already compressed with
+some loss, so a high quality JPEG of it looks the same.
+
+Turned down: PNG with an error when the frame is too large (chosen first, then
+changed the same day), because it leaves the user at a dead end. Always
+sending JPEG, because it gives up exact pixels when the PNG would have fit.

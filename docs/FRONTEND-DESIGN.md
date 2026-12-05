@@ -55,6 +55,9 @@ short answers to likely reviewer questions.
 | `segmentation/detector.ts` | Load the model, run it, call `findPeople` |
 | `segmentation/people.ts` | Split by size, find the person under a click, pick colours |
 | `segmentation/overlay.ts` | Turn a mask into coloured pixels for display |
+| `segmentation/maskImage.ts` | Lay a mask out as a full-size picture for sending |
+| `encode.ts` | Save pixels as PNG, and choose PNG or JPEG for a video frame |
+| `cutouts.ts` | `makeCutouts`: prepare the files, call the backend, name the results |
 
 ### Which file uses which
 
@@ -354,6 +357,43 @@ Why the Cartwheel colours: decision 16. Why two extra (implementation choice):
 the palette's yellow is hard to see over a photo, and six colours let six
 people be told apart before any repeats.
 
+## Sending the selection
+
+`makeCutouts` in `cutouts.ts` runs when the user presses "Cut out". It gets
+the picture as a file (`sourceToFile`), turns each selected person's mask into
+a full-size PNG (`maskToPixels`, then `pixelsToPng`), and calls
+`requestCutouts` in `api/client.ts`. It labels and names what comes back.
+
+Why one mask per person as a full-size PNG: decisions 6 and 8.
+
+`maskToPixels` places the cropped mask at its position on a black picture the
+size of the source.
+
+Why (implementation choice): the backend can then line the mask up with the
+image by size alone, with no box coordinates to send or validate.
+
+`sourceToFile` returns the original file for an uploaded image. For a video
+frame it calls `encodeFrame`, which tries PNG and falls back to JPEG at
+quality 0.92 when the PNG is over the limit.
+
+Why: decision 21.
+
+Why the original file is sent for images (implementation choice): re-saving it
+in the browser would be slower and, for a JPEG, would lose quality a second
+time.
+
+Masks are prepared one after another.
+
+Why (implementation choice): a full-size mask is about 8 MB of pixels while it
+is being saved, so doing several at once could use a lot of memory for no real
+gain in speed.
+
+When one person is selected, `makeCutouts` returns one cutout. With more, it
+returns the combined cutout first and then one per person.
+
+Why both: decision 20. Why one for a single person (implementation choice):
+the combined and per-person pictures would be identical.
+
 ## What is fixed, conventional, and chosen
 
 A short index of the notes above.
@@ -366,8 +406,8 @@ The usual convention for this model family: grey bars at 114, the 0.25 and
 0.45 thresholds, duplicate removal by keeping the most confident box, and
 limiting each mask to its box.
 
-Recorded decisions that shape this library: 2, 4, 6, 7, 8, 9, 13, 15, 16, 18
-and 19.
+Recorded decisions that shape this library: 2, 4, 6, 7, 8, 9, 13, 15, 16, 18,
+19, 20 and 21.
 
 Everything marked "implementation choice" above was decided while building.
 

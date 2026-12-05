@@ -8,4 +8,7 @@ export const config = {
 
   /** 10 MB. The frontend checks the same limit before uploading. */
   maxUploadBytes: 10 * 1024 * 1024,
+
+  /** The most people that can be cut out in one request. */
+  maxMasks: 20,
 } as const

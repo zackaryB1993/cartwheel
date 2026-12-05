@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BackendStatus } from './components/BackendStatus'
 import { ErrorBanner } from './components/ErrorBanner'
 import { SelectStage } from './components/SelectStage'
-import { Stepper } from './components/Stepper'
+import { Stepper, type Step } from './components/Stepper'
 import { UploadDropzone } from './components/UploadDropzone'
 import { VideoFramePicker } from './components/VideoFramePicker'
 import { loadImage, type SourceImage } from './lib/source'
@@ -24,6 +24,8 @@ export default function App() {
   const [stage, setStage] = useState<Stage>({ kind: 'empty' })
   const [error, setError] = useState<string | null>(null)
   const [opening, setOpening] = useState(false)
+  // Whether the "ready" stage is showing the selection or the result.
+  const [readyStep, setReadyStep] = useState<Step>('select')
 
   async function handleFile(file: File) {
     setError(null)
@@ -53,12 +55,14 @@ export default function App() {
     if (stage.kind === 'ready') stage.source.bitmap.close()
     if (stage.kind !== 'empty' && stage.video) URL.revokeObjectURL(stage.video.url)
     setError(null)
+    setReadyStep('select')
     setStage({ kind: 'empty' })
   }
 
   function pickDifferentFrame() {
     if (stage.kind !== 'ready' || !stage.video) return
     stage.source.bitmap.close()
+    setReadyStep('select')
     setStage({ kind: 'picking', video: stage.video, startTime: stage.source.frameTime })
   }
 
@@ -67,7 +71,7 @@ export default function App() {
       <header className="flex flex-wrap items-center gap-x-8 gap-y-4 border-b border-line bg-surface px-6 py-3.5">
         <span className="font-heading text-[17px] text-ink">Person Select</span>
         <div className="flex-1">
-          <Stepper current={stage.kind === 'ready' ? 'select' : 'upload'} />
+          <Stepper current={stage.kind === 'ready' ? readyStep : 'upload'} />
         </div>
         {stage.kind !== 'empty' && (
           <button
@@ -113,6 +117,7 @@ export default function App() {
           <SelectStage
             source={stage.source}
             onPickDifferentFrame={stage.video ? pickDifferentFrame : undefined}
+            onStep={setReadyStep}
           />
         )}
       </main>
