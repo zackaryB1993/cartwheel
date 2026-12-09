@@ -2,6 +2,9 @@
   "name": "person-select",
   "private": true,
   "description": "Person selection take home: browser segmentation with a cutout backend.",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "install:all": "npm install --prefix backend && npm install --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",

@@ -8,7 +8,8 @@ All three milestones are built, along with video upload with frame picking.
 
 ## Running it
 
-Requires Node 20 or newer.
+Requires Node 26 (the current LTS release). With nvm, run `nvm use` in this
+folder to pick it up from `.nvmrc`.
 
 ```
 npm run install:all
