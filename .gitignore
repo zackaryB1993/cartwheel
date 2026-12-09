@@ -18,3 +18,8 @@
 # Dependencies and build output
 node_modules/
 dist/
+
+# Private working notes, kept on this machine only
+docs/DECISIONS.md
+docs/QUESTIONS.md
+docs/WRITEUP.md

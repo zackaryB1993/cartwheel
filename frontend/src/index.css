@@ -5,7 +5,7 @@
 /*
  * The theme. Every colour and font in the app comes from this list, so the
  * look can be changed in one place. Colours follow the palette on
- * getcartwheel.com; see decision 16 in docs/DECISIONS.md.
+ * getcartwheel.com.
  */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
